@@ -14,6 +14,7 @@ from .checks.link_checks import (
     check_internal_links,
     check_external_links,
 )
+from .checks.broken_link_checks import check_broken_links
 
 
 def run_seo_analysis(html_content, page_url):
@@ -25,6 +26,9 @@ def run_seo_analysis(html_content, page_url):
     """
     soup = BeautifulSoup(html_content, "lxml")
     link_data = extract_link_data(soup, page_url)
+    
+    broken_links_check, broken_links_list = check_broken_links(link_data)
+    link_data["broken_links"] = broken_links_list
 
     sections = {
         "Title & Meta Tags": [
@@ -48,7 +52,9 @@ def run_seo_analysis(html_content, page_url):
         "Links": [
             check_internal_links(link_data),
             check_external_links(link_data),
+            broken_links_check,
         ],
+
     }
 
     result_sections = {
