@@ -1,4 +1,5 @@
 {% extends "audits/base.html" %}
+{% load static %}
 {% block title %}Audit Results{% endblock %}
 
 {% block content %}
@@ -7,24 +8,23 @@
     <p class="text-muted">Submitted {{ audit.created_at }}</p>
 
     {% if audit.status == "completed" %}
-    
         {% if audit.lighthouse_scores %}
-        <div class="row text-center mb-4">
+        <div class="row text-center mb-4 g-3">
             <div class="col-6 col-md-3">
-                <div class="fs-3 fw-bold">{{ audit.lighthouse_scores.seo }}</div>
-                <div class="text-muted small">SEO</div>
+                <canvas id="gaugeSeo" width="150" height="150"></canvas>
+                <div class="text-muted small mt-1">SEO</div>
             </div>
             <div class="col-6 col-md-3">
-                <div class="fs-3 fw-bold">{{ audit.lighthouse_scores.performance }}</div>
-                <div class="text-muted small">Performance</div>
+                <canvas id="gaugePerformance" width="150" height="150"></canvas>
+                <div class="text-muted small mt-1">Performance</div>
             </div>
             <div class="col-6 col-md-3">
-                <div class="fs-3 fw-bold">{{ audit.lighthouse_scores.accessibility }}</div>
-                <div class="text-muted small">Accessibility</div>
+                <canvas id="gaugeAccessibility" width="150" height="150"></canvas>
+                <div class="text-muted small mt-1">Accessibility</div>
             </div>
             <div class="col-6 col-md-3">
-                <div class="fs-3 fw-bold">{{ audit.lighthouse_scores.best_practices }}</div>
-                <div class="text-muted small">Best Practices</div>
+                <canvas id="gaugeBestPractices" width="150" height="150"></canvas>
+                <div class="text-muted small mt-1">Best Practices</div>
             </div>
         </div>
         {% elif audit.lighthouse_error %}
@@ -64,7 +64,7 @@
                                     <h6 class="mb-1">{{ check.name }}</h6>
                                     <p class="mb-1">{{ check.description }}</p>
                                     {% if check.affected_element %}
-                                    <div class="bg-light p-2 rounded small mb-1 text-break text-wrap overflow-auto"><code>{{ check.affected_element }}</code></div>
+                                    <pre class="bg-light p-2 rounded small mb-1"><code>{{ check.affected_element }}</code></pre>
                                     {% endif %}
                                     {% if check.recommendation %}
                                     <p class="mb-0 small text-primary"><strong>Fix:</strong> {{ check.recommendation }}</p>
@@ -84,4 +84,16 @@
         </div>
     {% endif %}
 </div>
+{% endblock %}
+
+{% block extra_js %}
+{% if audit.lighthouse_scores %}
+<script src="{% static 'audits/js/gauges.js' %}"></script>
+<script>
+    renderGauge("gaugeSeo", {{ audit.lighthouse_scores.seo }});
+    renderGauge("gaugePerformance", {{ audit.lighthouse_scores.performance }});
+    renderGauge("gaugeAccessibility", {{ audit.lighthouse_scores.accessibility }});
+    renderGauge("gaugeBestPractices", {{ audit.lighthouse_scores.best_practices }});
+</script>
+{% endif %}
 {% endblock %}
