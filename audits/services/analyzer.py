@@ -7,6 +7,7 @@ from .checks.meta_checks import (
 )
 from .checks.heading_checks import check_h1_tag, check_heading_hierarchy
 from .checks.image_checks import check_image_alt_text
+from .checks.social_checks import check_open_graph_tags, check_twitter_card_tags
 
 
 def run_seo_analysis(html_content):
@@ -19,12 +20,15 @@ def run_seo_analysis(html_content):
             check_canonical(soup),
             check_robots_meta(soup),
         ],
+        "Social Media Tags": [
+            check_open_graph_tags(soup),
+            check_twitter_card_tags(soup),
+        ],
         "Headings & Images": [
             check_h1_tag(soup),
             check_heading_hierarchy(soup),
             check_image_alt_text(soup),
         ],
-        # Social Media Tags, Structured Data, Links sections come next.
     }
 
     return {
