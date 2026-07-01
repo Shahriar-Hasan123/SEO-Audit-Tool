@@ -38,7 +38,7 @@
                                     <h6 class="mb-1">{{ check.name }}</h6>
                                     <p class="mb-1">{{ check.description }}</p>
                                     {% if check.affected_element %}
-                                    <pre class="bg-light p-2 rounded small mb-1"><code>{{ check.affected_element }}</code></pre>
+                                    <div class="bg-light p-2 rounded small mb-1 text-break text-wrap overflow-auto"><code>{{ check.affected_element }}</code></div>
                                     {% endif %}
                                     {% if check.recommendation %}
                                     <p class="mb-0 small text-primary"><strong>Fix:</strong> {{ check.recommendation }}</p>
