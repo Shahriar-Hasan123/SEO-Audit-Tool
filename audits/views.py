@@ -4,6 +4,7 @@ from .models import Audit
 from .services.renderer import fetch_rendered_html
 from .services.analyzer import run_seo_analysis
 from .services.lighthouse import run_lighthouse_audit
+from django.core.paginator import Paginator
 
 
 def home(request):
@@ -38,3 +39,10 @@ def home(request):
 def results(request, audit_id):
     audit = get_object_or_404(Audit, id=audit_id)
     return render(request, "audits/results.html", {"audit": audit})
+
+def history(request):
+    audits_list = Audit.objects.all().order_by("-created_at")
+    paginator = Paginator(audits_list, 10)  # 10 audits per page
+    page_number = request.GET.get("page")
+    page_obj = paginator.get_page(page_number)
+    return render(request, "audits/history.html", {"page_obj": page_obj})
