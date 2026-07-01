@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from .forms import URLSubmitForm
 from .models import Audit
 from .services.renderer import fetch_rendered_html
+from .services.analyzer import run_seo_analysis
 
 
 def home(request):
@@ -14,6 +15,7 @@ def home(request):
             html, error = fetch_rendered_html(url)
             if html:
                 audit.html_content = html
+                audit.seo_results = run_seo_analysis(html)
                 audit.status = Audit.STATUS_COMPLETED
             else:
                 audit.fetch_error = error
