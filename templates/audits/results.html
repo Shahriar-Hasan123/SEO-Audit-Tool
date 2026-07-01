@@ -5,8 +5,18 @@
 <div class="container py-5">
     <h1 class="h4">Audit for: {{ audit.url }}</h1>
     <p class="text-muted">Submitted {{ audit.created_at }}</p>
-    <div class="alert alert-info">
-        Analysis engine isn't built yet — real SEO check results will appear here soon.
-    </div>
+
+    {% if audit.status == "completed" %}
+        <div class="alert alert-success">
+            Page fetched successfully — {{ audit.html_content|length }} characters of rendered HTML retrieved.
+        </div>
+        <div class="alert alert-info">
+            SEO checks aren't built yet — real results will appear here soon.
+        </div>
+    {% elif audit.status == "failed" %}
+        <div class="alert alert-danger">
+            Failed to fetch this page: {{ audit.fetch_error }}
+        </div>
+    {% endif %}
 </div>
 {% endblock %}

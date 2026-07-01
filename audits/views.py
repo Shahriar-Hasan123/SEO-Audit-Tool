@@ -1,13 +1,25 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from .forms import URLSubmitForm
 from .models import Audit
+from .services.renderer import fetch_rendered_html
 
 
 def home(request):
     if request.method == "POST":
         form = URLSubmitForm(request.POST)
         if form.is_valid():
-            audit = Audit.objects.create(url=form.cleaned_data["url"])
+            url = form.cleaned_data["url"]
+            audit = Audit.objects.create(url=url)
+
+            html, error = fetch_rendered_html(url)
+            if html:
+                audit.html_content = html
+                audit.status = Audit.STATUS_COMPLETED
+            else:
+                audit.fetch_error = error
+                audit.status = Audit.STATUS_FAILED
+            audit.save()
+
             return redirect("audits:results", audit_id=audit.id)
     else:
         form = URLSubmitForm()
@@ -16,5 +28,4 @@ def home(request):
 
 def results(request, audit_id):
     audit = get_object_or_404(Audit, id=audit_id)
-    # Real SEO check results get wired in over the next several features.
     return render(request, "audits/results.html", {"audit": audit})
