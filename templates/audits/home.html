@@ -1,0 +1,39 @@
+{% extends "audits/base.html" %}
+{% block title %}SEO Audit Tool{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-center vh-100 px-3">
+    <div class="card shadow-sm p-4 p-md-5 w-100" style="max-width: 500px;">
+        <h1 class="h3 text-center mb-1">SEO Audit Tool</h1>
+        <p class="text-muted text-center mb-4">Enter a website URL to check its SEO health</p>
+
+        <form method="post" id="audit-form">
+            {% csrf_token %}
+            {{ form.url }}
+            {% if form.url.errors %}
+                <div class="text-danger small mt-1">{{ form.url.errors.0 }}</div>
+            {% endif %}
+            <button type="submit" class="btn btn-primary w-100 mt-3 py-2" id="analyze-btn">
+                Analyze
+            </button>
+        </form>
+
+        <!-- Hidden until form submit; browser keeps this page visible
+             while it waits for the server's response, so this stays
+             on screen for the whole "checking" duration. -->
+        <div id="loading-overlay" class="text-center mt-4 d-none">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="text-muted mt-2 mb-0">Checking your website...</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById("audit-form").addEventListener("submit", function () {
+        document.getElementById("analyze-btn").disabled = true;
+        document.getElementById("loading-overlay").classList.remove("d-none");
+    });
+</script>
+{% endblock %}
