@@ -15,7 +15,7 @@ def home(request):
             html, error = fetch_rendered_html(url)
             if html:
                 audit.html_content = html
-                audit.seo_results = run_seo_analysis(html)
+                audit.seo_results, audit.link_data = run_seo_analysis(html, url)
                 audit.status = Audit.STATUS_COMPLETED
             else:
                 audit.fetch_error = error
