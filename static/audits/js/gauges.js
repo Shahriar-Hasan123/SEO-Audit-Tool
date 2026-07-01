@@ -55,3 +55,36 @@ function renderGauge(canvasId, score) {
         }],
     });
 }
+
+/**
+ * Renders a simple bar chart comparing internal vs external link counts.
+ */
+function renderLinksChart(canvasId, internalCount, externalCount) {
+    const ctx = document.getElementById(canvasId);
+    if (!ctx) return;
+
+    new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: ["Internal Links", "External Links"],
+            datasets: [{
+                data: [internalCount, externalCount],
+                backgroundColor: ["#0d6efd", "#6c757d"],
+                borderRadius: 6,
+            }],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 }, // whole numbers only, since these are counts
+                },
+            },
+        },
+    });
+}

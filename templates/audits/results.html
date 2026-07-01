@@ -8,6 +8,7 @@
     <p class="text-muted">Submitted {{ audit.created_at }}</p>
 
     {% if audit.status == "completed" %}
+
         {% if audit.lighthouse_scores %}
         <div class="row text-center mb-4 g-3">
             <div class="col-6 col-md-3">
@@ -64,7 +65,7 @@
                                     <h6 class="mb-1">{{ check.name }}</h6>
                                     <p class="mb-1">{{ check.description }}</p>
                                     {% if check.affected_element %}
-                                    <pre class="bg-light p-2 rounded small mb-1"><code>{{ check.affected_element }}</code></pre>
+                                    <pre class="bg-light p-2 rounded small mb-1 text-break overflow-auto"><code>{{ check.affected_element }}</code></pre>
                                     {% endif %}
                                     {% if check.recommendation %}
                                     <p class="mb-0 small text-primary"><strong>Fix:</strong> {{ check.recommendation }}</p>
@@ -78,6 +79,52 @@
             </div>
             {% endfor %}
         </div>
+
+        <div class="row mt-5 g-4">
+            <div class="col-md-6">
+                <div class="card p-3">
+                    <h6 class="mb-3">Internal vs External Links</h6>
+                    <div style="height: 250px;">
+                        <canvas id="linksChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card p-3">
+                    <h6 class="mb-3">Broken Links</h6>
+                    {% if audit.link_data.broken_links %}
+                    <div class="table-responsive" style="max-height: 250px;">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>URL</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for link in audit.link_data.broken_links %}
+                                <tr>
+                                    <td class="text-truncate" style="max-width: 220px;">{{ link.url }}</td>
+                                    <td>
+                                        <span class="badge bg-danger">
+                                            {{ link.status_code|default:"Unreachable" }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-success mb-0">
+                        <i class="bi bi-check-circle-fill"></i> No broken links found.
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
     {% elif audit.status == "failed" %}
         <div class="alert alert-danger">
             Failed to fetch this page: {{ audit.fetch_error }}
@@ -85,6 +132,7 @@
     {% endif %}
 </div>
 {% endblock %}
+
 
 {% block extra_js %}
 {% if audit.lighthouse_scores %}
@@ -94,6 +142,18 @@
     renderGauge("gaugePerformance", {{ audit.lighthouse_scores.performance }});
     renderGauge("gaugeAccessibility", {{ audit.lighthouse_scores.accessibility }});
     renderGauge("gaugeBestPractices", {{ audit.lighthouse_scores.best_practices }});
+</script>
+{% else %}
+<script src="{% static 'audits/js/gauges.js' %}"></script>
+{% endif %}
+
+{% if audit.link_data %}
+<script>
+    renderLinksChart(
+        "linksChart",
+        {{ audit.link_data.internal_count }},
+        {{ audit.link_data.external_count }}
+    );
 </script>
 {% endif %}
 {% endblock %}
