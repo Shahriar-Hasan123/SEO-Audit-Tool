@@ -17,6 +17,8 @@ class Audit(models.Model):
     html_content = models.TextField(blank=True, null=True)
     seo_results = models.JSONField(blank=True, null=True)
     link_data = models.JSONField(blank=True, null=True)
+    lighthouse_scores = models.JSONField(blank=True, null=True)
+    lighthouse_error = models.CharField(max_length=500, blank=True, null=True)
     fetch_error = models.CharField(max_length=500, blank=True, null=True)
 
     def __str__(self):

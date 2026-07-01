@@ -7,6 +7,32 @@
     <p class="text-muted">Submitted {{ audit.created_at }}</p>
 
     {% if audit.status == "completed" %}
+    
+        {% if audit.lighthouse_scores %}
+        <div class="row text-center mb-4">
+            <div class="col-6 col-md-3">
+                <div class="fs-3 fw-bold">{{ audit.lighthouse_scores.seo }}</div>
+                <div class="text-muted small">SEO</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="fs-3 fw-bold">{{ audit.lighthouse_scores.performance }}</div>
+                <div class="text-muted small">Performance</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="fs-3 fw-bold">{{ audit.lighthouse_scores.accessibility }}</div>
+                <div class="text-muted small">Accessibility</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="fs-3 fw-bold">{{ audit.lighthouse_scores.best_practices }}</div>
+                <div class="text-muted small">Best Practices</div>
+            </div>
+        </div>
+        {% elif audit.lighthouse_error %}
+        <div class="alert alert-warning">
+            SEO checks completed successfully, but Lighthouse scores are unavailable: {{ audit.lighthouse_error }}
+        </div>
+        {% endif %}
+
         <div class="accordion" id="seoAccordion">
             {% for section_name, section in audit.seo_results.items %}
             <div class="accordion-item mb-2">

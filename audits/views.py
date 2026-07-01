@@ -3,6 +3,7 @@ from .forms import URLSubmitForm
 from .models import Audit
 from .services.renderer import fetch_rendered_html
 from .services.analyzer import run_seo_analysis
+from .services.lighthouse import run_lighthouse_audit
 
 
 def home(request):
@@ -16,6 +17,12 @@ def home(request):
             if html:
                 audit.html_content = html
                 audit.seo_results, audit.link_data = run_seo_analysis(html, url)
+                
+                scores, lh_error = run_lighthouse_audit(url)
+                if scores:
+                    audit.lighthouse_scores = scores
+                else:
+                    audit.lighthouse_error = lh_error
                 audit.status = Audit.STATUS_COMPLETED
             else:
                 audit.fetch_error = error
