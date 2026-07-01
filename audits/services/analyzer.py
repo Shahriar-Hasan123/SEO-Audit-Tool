@@ -5,14 +5,11 @@ from .checks.meta_checks import (
     check_canonical,
     check_robots_meta,
 )
+from .checks.heading_checks import check_h1_tag, check_heading_hierarchy
+from .checks.image_checks import check_image_alt_text
 
 
 def run_seo_analysis(html_content):
-    """
-    Parses rendered HTML and runs all SEO checks, grouped into named
-    sections. Returns a dict ready to store in Audit.seo_results (JSON)
-    and to render directly in the results template.
-    """
     soup = BeautifulSoup(html_content, "lxml")
 
     sections = {
@@ -22,8 +19,12 @@ def run_seo_analysis(html_content):
             check_canonical(soup),
             check_robots_meta(soup),
         ],
-        # Social Media Tags, Headings & Images, Structured Data, Links
-        # sections get added here in upcoming features.
+        "Headings & Images": [
+            check_h1_tag(soup),
+            check_heading_hierarchy(soup),
+            check_image_alt_text(soup),
+        ],
+        # Social Media Tags, Structured Data, Links sections come next.
     }
 
     return {
