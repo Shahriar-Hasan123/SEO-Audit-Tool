@@ -8,6 +8,7 @@ from .checks.meta_checks import (
 from .checks.heading_checks import check_h1_tag, check_heading_hierarchy
 from .checks.image_checks import check_image_alt_text
 from .checks.social_checks import check_open_graph_tags, check_twitter_card_tags
+from .checks.structured_data_checks import check_structured_data
 
 
 def run_seo_analysis(html_content):
@@ -28,6 +29,9 @@ def run_seo_analysis(html_content):
             check_h1_tag(soup),
             check_heading_hierarchy(soup),
             check_image_alt_text(soup),
+        ],
+        "Structured Data": [
+            check_structured_data(soup),
         ],
     }
 
