@@ -1,5 +1,30 @@
 {% extends "audits/base.html" %}
 {% load static %}
+{% block extra_css %}
+<style>
+    /* Long code snippets (URLs, HTML tags, JSON) must wrap on narrow
+       screens instead of overflowing the card boundary. */
+    .code-snippet {
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        word-break: break-word;
+        
+        /* subtle professional accent */
+        border-left: 4px solid #0d6efd;
+        background-color: #383844;
+        padding-left: 0.75rem;
+    }
+
+    /* Safety net: any long unbroken string (e.g. a long URL with no
+       spaces) inside check descriptions/recommendations should also
+       break rather than overflow. */
+    .card-body p {
+        overflow-wrap: break-word;
+        word-break: break-word;
+    }
+</style>
+{% endblock %}
 {% block title %}Audit Results{% endblock %}
 
 {% block content %}
@@ -65,7 +90,7 @@
                                     <h6 class="mb-1">{{ check.name }}</h6>
                                     <p class="mb-1">{{ check.description }}</p>
                                     {% if check.affected_element %}
-                                    <pre class="bg-light p-2 rounded small mb-1 text-break overflow-auto"><code>{{ check.affected_element }}</code></pre>
+                                    <pre class="bg-light text-danger p-2 rounded small mb-1 code-snippet"><code>{{ check.affected_element }}</code></pre>
                                     {% endif %}
                                     {% if check.recommendation %}
                                     <p class="mb-0 small text-primary"><strong>Fix:</strong> {{ check.recommendation }}</p>
