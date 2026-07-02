@@ -5,7 +5,8 @@ from .services.renderer import fetch_rendered_html
 from .services.analyzer import run_seo_analysis
 from .services.lighthouse import run_lighthouse_audit
 from django.core.paginator import Paginator
-
+from django.http import HttpResponse
+from .services.pdf_generator import generate_pdf_report
 
 def home(request):
     if request.method == "POST":
@@ -46,3 +47,15 @@ def history(request):
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
     return render(request, "audits/history.html", {"page_obj": page_obj})
+
+def download_pdf(request, audit_id):
+    audit = get_object_or_404(Audit, id=audit_id)
+
+    if audit.status != Audit.STATUS_COMPLETED:
+        return HttpResponse("Cannot generate a report for an incomplete audit.", status=400)
+
+    pdf_bytes = generate_pdf_report(audit)
+
+    response = HttpResponse(pdf_bytes, content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="seo-audit-{audit.id}.pdf"'
+    return response
