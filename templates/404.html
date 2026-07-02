@@ -1,0 +1,9 @@
+{% extends "audits/base.html" %}
+{% block title %}Page Not Found{% endblock %}
+{% block content %}
+<div class="container py-5 text-center">
+    <h1 class="display-4">404</h1>
+    <p class="text-muted">This audit or page doesn't exist.</p>
+    <a href="{% url 'audits:home' %}" class="btn btn-primary">Back to Home</a>
+</div>
+{% endblock %}
