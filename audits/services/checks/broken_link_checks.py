@@ -18,19 +18,44 @@ HEADERS = {
 def _check_single_link(url):
     """Returns (url, status_code_or_None, error_message_or_None)."""
     try:
-        response = requests.head(
+        with requests.head(
             url, timeout=REQUEST_TIMEOUT, allow_redirects=True, headers=HEADERS
-        )
-        if response.status_code == 405:
-            response = requests.get(
-                url,
-                timeout=REQUEST_TIMEOUT,
-                allow_redirects=True,
-                stream=True,
-                headers=HEADERS,
-            )
-        return url, response.status_code, None
+        ) as response:
+            # Some servers reject HEAD outright or return a blocking status.
+            # Retry with GET on any non-successful HEAD response before
+            # concluding that the link is broken.
+            if response.status_code >= 400:
+                with requests.get(
+                    url, timeout=REQUEST_TIMEOUT, allow_redirects=True,
+                    stream=True, headers=HEADERS,
+                ) as get_response:
+                    return url, get_response.status_code, None
+            return url, response.status_code, None
+    except requests.exceptions.SSLError:
+        # Some CDNs and SSL stacks fail for HEAD+SSL but respond fine to GET.
+        try:
+            with requests.get(
+                url, timeout=REQUEST_TIMEOUT, allow_redirects=True,
+                stream=True, headers=HEADERS,
+            ) as response:
+                return url, response.status_code, None
+        except requests.exceptions.RequestException as e:
+            return url, None, f"SSL error: {str(e)}"
+    except requests.exceptions.Timeout:
+        # One retry with a longer timeout avoids flagging slow-but-working
+        # servers as broken.
+        try:
+            with requests.get(
+                url, timeout=REQUEST_TIMEOUT * 2, allow_redirects=True,
+                stream=True, headers=HEADERS,
+            ) as response:
+                return url, response.status_code, None
+        except requests.exceptions.RequestException as e:
+            return url, None, str(e)
     except requests.exceptions.RequestException as e:
+        # Connection resets and similar transport errors often mean the
+        # remote site is blocking automated checks, not that the URL is
+        # definitively dead.
         return url, None, str(e)
 
 
@@ -63,20 +88,25 @@ def check_broken_links(link_data):
 
     results = _check_links_concurrently(all_sampled)
 
-    # True breakage: real 4xx (excluding 403)/5xx or connection failure.
+    # True breakage: confirmed dead pages such as 404/410.
     broken = [
         {"url": url, "status_code": code, "error": error}
         for url, code, error in results
-        if (error is not None) or (code is not None and code >= 400 and code != 403)
+        if error is None and code in (404, 410)
     ]
 
-    # 403s are reported separately: the request was blocked, which does
-    # NOT necessarily mean the link is dead. Common with Facebook/LinkedIn/
-    # Cloudflare-protected sites blocking non-browser traffic.
     blocked = [
         {"url": url, "status_code": code}
         for url, code, error in results
         if error is None and code == 403
+    ]
+
+    unverified = [
+        {"url": url, "status_code": code, "error": error}
+        for url, code, error in results
+        if error is not None
+        or code is None
+        or (code >= 400 and code not in (404, 410, 403))
     ]
 
     sample_note = ""
@@ -94,26 +124,40 @@ def check_broken_links(link_data):
             if blocked
             else ""
         )
+        unverified_note = (
+            f" {len(unverified)} link(s) could not be fully verified due to transport or block-related errors."
+            if unverified
+            else ""
+        )
         return (
             CheckResult(
                 name="Broken Links",
                 status=Status.FAIL,
-                description=f"Found {len(broken)} broken link(s){sample_note}.{blocked_note}",
+                description=f"Found {len(broken)} broken link(s){sample_note}.{blocked_note}{unverified_note}",
                 affected_element=snippet + more_note,
                 recommendation="Fix or remove broken links. Broken links hurt user experience and waste search engine crawl budget.",
             ),
             broken,
         )
 
-    if blocked:
-        sample = ", ".join(b["url"] for b in blocked[:3])
+    if blocked or unverified:
+        sample_urls = [b["url"] for b in blocked] + [u["url"] for u in unverified]
+        sample = ", ".join(sample_urls[:3])
+        status_parts = []
+        if blocked:
+            status_parts.append(f"{len(blocked)} link(s) returned 403")
+        if unverified:
+            status_parts.append(f"{len(unverified)} link(s) could not be fully verified")
+        status_message = " and ".join(status_parts)
         return (
             CheckResult(
                 name="Broken Links",
                 status=Status.WARNING,
-                description=f"No confirmed broken links{sample_note}, but {len(blocked)} link(s) blocked automated checking (HTTP 403) and couldn't be fully verified.",
+                description=(
+                    f"No confirmed broken links{sample_note}, but {status_message} due to transport or blocking errors."
+                ),
                 affected_element=sample,
-                recommendation="These links returned 403 Forbidden, which often means the site blocks automated requests rather than the page being dead. Verify manually in a browser if concerned.",
+                recommendation="These links could not be fully verified automatically. Verify them manually in a browser if concerned.",
             ),
             broken,
         )
