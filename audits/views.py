@@ -7,6 +7,7 @@ from .services.lighthouse import run_lighthouse_audit
 from django.core.paginator import Paginator
 from django.http import HttpResponse
 from .services.pdf_generator import generate_pdf_report
+from django.views.decorators.http import require_POST
 
 def home(request):
     if request.method == "POST":
@@ -59,3 +60,9 @@ def download_pdf(request, audit_id):
     response = HttpResponse(pdf_bytes, content_type="application/pdf")
     response["Content-Disposition"] = f'attachment; filename="seo-audit-{audit.id}.pdf"'
     return response
+
+@require_POST
+def delete_audit(request, audit_id):
+    audit = get_object_or_404(Audit, id=audit_id)
+    audit.delete()
+    return redirect("audits:history")
