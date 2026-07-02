@@ -45,7 +45,7 @@ function renderGauge(canvasId, score) {
             beforeDraw(chart) {
                 const { ctx, chartArea: { width, height, top } } = chart;
                 ctx.save();
-                ctx.font = "bold 22px sans-serif";
+                ctx.font = "bold 18px sans-serif";
                 ctx.fillStyle = color;
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
