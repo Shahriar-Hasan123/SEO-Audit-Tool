@@ -1,31 +1,106 @@
 {% extends "audits/base.html" %}
-{% block title %}SEO Audit Tool{% endblock %}
+{% load static %}
+{% block title %}SEO Audit Tool — Scan Your Website{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="{% static 'audits/css/home.css' %}" rel="stylesheet">
+{% endblock %}
 
 {% block content %}
-<div class="d-flex align-items-center justify-content-center px-3 py-5" style="min-height: 100vh;">    <div class="card shadow-sm p-4 p-md-5 w-100" style="max-width: 500px;">
-        <h1 class="h3 text-center mb-1">SEO Audit Tool</h1>
-        <p class="text-muted text-center mb-4">Enter a website URL to check its SEO health</p>
 
-        <form method="post" id="audit-form">
-            {% csrf_token %}
-            {{ form.url }}
-            {% if form.url.errors %}
-                <div class="text-danger small mt-1">{{ form.url.errors.0 }}</div>
-            {% endif %}
-            <button type="submit" class="btn btn-primary w-100 mt-3 py-2" id="analyze-btn">
-                Analyze
-            </button>
-        </form>
+<!-- HERO / SCAN PANEL -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-eyebrow"><span class="dot"></span> RENDERS JAVASCRIPT · REAL LIGHTHOUSE SCORES</div>
+        <h1>Find out what's <span>actually</span> hurting your page's SEO.</h1>
+        <p class="hero-sub">
+            Enter any URL and get a full breakdown — meta tags, structured data,
+            headings, links, and Lighthouse performance scores — checked against
+            the page as search engines and browsers actually see it.
+        </p>
 
-        <!-- Hidden until form submit; browser keeps this page visible
-             while it waits for the server's response, so this stays
-             on screen for the whole "checking" duration. -->
-        <div id="loading-overlay" class="text-center mt-4 d-none">
-            <div class="spinner-border text-primary" role="status"></div>
-            <p class="text-muted mt-2 mb-0">Checking your website...</p>
+        <div class="scan-panel">
+            <form method="post" id="audit-form">
+                {% csrf_token %}
+                <div class="scan-input-row">
+                    {{ form.url }}
+                    <button type="submit" class="scan-btn" id="analyze-btn">
+                        <i class="bi bi-search me-1"></i> Analyze
+                    </button>
+                </div>
+                {% if form.url.errors %}
+                    <div class="text-danger small mt-2">{{ form.url.errors.0 }}</div>
+                {% endif %}
+                <div class="scan-hint">e.g. https://yourwebsite.com</div>
+
+                <div id="loading-overlay" class="d-none mt-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="spinner-border spinner-border-sm text-light" role="status"></div>
+                        <p class="mb-0">Rendering page and running checks...</p>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="stats-strip">
+            <div class="stat-block">
+                <div class="num">12+</div>
+                <div class="label">SEO signals checked</div>
+            </div>
+            <div class="stat-block">
+                <div class="num">4</div>
+                <div class="label">Lighthouse scores</div>
+            </div>
+            <div class="stat-block">
+                <div class="num">JS</div>
+                <div class="label">Fully rendered before analysis</div>
+            </div>
         </div>
     </div>
-</div>
+</section>
+
+<!-- WHAT WE CHECK -->
+<section class="checks-section">
+    <div class="container">
+        <div class="section-label">Coverage</div>
+        <h2 class="section-heading">Every check runs against the real, rendered page.</h2>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="check-card">
+                    <div class="icon-badge icon-meta"><i class="bi bi-file-earmark-text"></i></div>
+                    <h6>Meta &amp; Content</h6>
+                    <p>Title tags, meta descriptions, canonical links, and robots directives.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="check-card">
+                    <div class="icon-badge icon-social"><i class="bi bi-share"></i></div>
+                    <h6>Social &amp; Structured Data</h6>
+                    <p>Open Graph, Twitter Card tags, and Schema.org JSON-LD markup.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="check-card">
+                    <div class="icon-badge icon-structure"><i class="bi bi-diagram-3"></i></div>
+                    <h6>Structure &amp; Accessibility</h6>
+                    <p>Heading hierarchy, H1 usage, and image alt text coverage.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="check-card">
+                    <div class="icon-badge icon-links"><i class="bi bi-link-45deg"></i></div>
+                    <h6>Links &amp; Performance</h6>
+                    <p>Internal/external link counts, broken links, and Lighthouse scores.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
 {% endblock %}
 
 {% block extra_js %}
